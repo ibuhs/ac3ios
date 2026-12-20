@@ -1,5 +1,11 @@
 # AC3 for iOS · unsigned IPA
 
+**[Open the color-coded phone guide →](https://ibuhs.github.io/xex-extractor/guide.html)**
+
+Follow the five steps yourself or copy prompts for Codex or Claude Code. [Extract the campaign XEX](https://ibuhs.github.io/xex-extractor/) locally on your phone.
+
+> Use this repository as a template. [Create a private copy](https://github.com/ibuhs/ac3ios/generate) before attaching any files. Never post game files in a public repository, issue or chat.
+
 Build Assassin’s Creed III from your own Xbox 360 Disc 1 in a browser. GitHub provides the Mac. You need a GitHub account with Actions enabled and enough macOS build minutes. A private build may incur charges depending on your account.
 
 ## Build your copy
