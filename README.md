@@ -51,3 +51,28 @@ PORT_INPUTS=inputs ci/build.sh
 ```
 
 The output is in `dist/`. The workflow only uploads the IPA. A toolchain-only run checks the hosted Mac and compiler without accessing a game.
+
+### Runtime source and relinking
+
+The prebuilt iOS libraries in `toolchain.tar.gz` include two statically linked LGPL components. The archive contains their notices and license texts under `licenses/FFmpeg/` and `licenses/libmspack/`. See also the [ReXGlue and XeniOS notices](port/third-party).
+
+| iOS library | Component and pinned source | How it is built |
+| --- | --- | --- |
+| `librexkernel.dylib` | [FFmpeg libavcodec and libavutil](https://github.com/wmarti/FFmpeg/tree/0604b464c7cb4ebc94940cf1f324a3b26b87717c) | [Kernel target](https://github.com/rexglue/rexglue-sdk/blob/0834472ee354e10b90555019c89a921dc14369f0/src/kernel/CMakeLists.txt) |
+| `librexfilesystem.dylib` | [libmspack LZX decoder](https://github.com/kyz/libmspack/tree/305907723a4e7ab2018e58040059ffb5e77db837) | [Filesystem target](https://github.com/rexglue/rexglue-sdk/blob/0834472ee354e10b90555019c89a921dc14369f0/src/filesystem/CMakeLists.txt) |
+
+To rebuild or relink these libraries with your own changes, follow [Build the iOS runtime](port/README.md#2-build-the-ios-runtime) from the `port/` directory. The recursive clone of [ReXGlue v0.13.1](https://github.com/rexglue/rexglue-sdk/tree/0834472ee354e10b90555019c89a921dc14369f0) checks out the two commits above. Apply the [runtime patches](port/runtime-patches) in filename order. Before the CMake build, make your changes in `local/rexglue-source/thirdparty/FFmpeg` or `local/rexglue-source/thirdparty/libmspack`. The [third-party build rules](https://github.com/rexglue/rexglue-sdk/blob/0834472ee354e10b90555019c89a921dc14369f0/thirdparty/CMakeLists.txt) define the static libraries.
+
+Once configured, rebuild the affected targets from `port/` with the command below. No game files are needed to rebuild these two libraries.
+
+```sh
+cmake --build local/rexglue-source/out/build/ios-arm64 --target rexkernel rexfilesystem
+```
+
+To use the replacements in your private build, unpack the toolchain as described above. From the repository root, copy the rebuilt libraries into the staging directory before running `ci/build.sh`.
+
+```sh
+cp port/local/rexglue-source/out/ios-arm64/librexkernel.dylib \
+   port/local/rexglue-source/out/ios-arm64/librexfilesystem.dylib \
+   inputs/rexglue-source/out/ios-arm64/
+```
