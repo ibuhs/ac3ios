@@ -1,0 +1,55 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check the Mac toolchain only (no game file or IPA)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.repository.private || inputs.check_only
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare GitHub Mac
+        run: |
+          test "$(uname -m)" = arm64
+          xcrun --sdk iphoneos --show-sdk-version
+          cmake --version
+          command -v ninja || brew install ninja
+          mkdir -p inputs/input
+          tar -xzf toolchain.tar.gz -C inputs
+          ci/sdk.sh
+          inputs/rexglue-sdk/bin/rexglue --version
+          python3 ci/entry.py
+      - name: Download your game executable from the private game-input release
+        if: ${{ !inputs.check_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download game-input --pattern "$(python3 ci/entry.py)" --dir inputs/input
+      - name: Verify disc revision and generate C++
+        if: ${{ !inputs.check_only }}
+        run: ci/generate.sh
+      - name: Compile and package the unsigned iOS app
+        if: ${{ !inputs.check_only }}
+        env:
+          PORT_INPUTS: inputs
+        run: ci/build.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.check_only }}
+        with:
+          name: unsigned-ipa
+          path: dist/*-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

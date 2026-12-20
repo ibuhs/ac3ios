@@ -1,0 +1,18 @@
+template_dir = "templates"
+
+[project]
+name = "ac3"
+sdk_version = "0.13.1"
+game_root = "input"
+
+# Disc 1: default.xex is only a disc launcher (x360disclauncher_final) that
+# replaces itself with the campaign, scimitar_final.xex, or with multiplayer,
+# ac3mp_e_360_f.xex. The app starts scimitar_final.xex directly (--title.entry).
+[entrypoint]
+file_path = "input/scimitar_final.xex"
+out_directory_path = "generated/default"
+setjmp_address = 0x83BCA100
+longjmp_address = 0x83BC9CC0
+
+[vector_math]
+vexptefp = "exact"

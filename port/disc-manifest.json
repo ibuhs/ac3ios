@@ -1,0 +1,20 @@
+{
+  "title": "Assassin's Creed III",
+  "title_id": "555308AE",
+  "version": "0.0.0.18",
+  "discs": {
+    "1": {
+      "media_id": "45F25A2A",
+      "executables": {
+        "default.xex": "672c870b6bbafa953ea5853bfdf0ee3482eeb2b0d2094fcf7b560829dc6d063f",
+        "scimitar_final.xex": "4af86b7eb4630379cafac1a8a5ee6f25caa5352182e380f52ca6d1052bad1a98"
+      }
+    },
+    "2": {
+      "media_id": "155C3F86",
+      "executables": {
+        "default.xex": "3af3deb54227e260d835cc560dc084ded1997f0defc98dea93431976a3e2ee6e"
+      }
+    }
+  }
+}
