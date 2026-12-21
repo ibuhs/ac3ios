@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(dir=out) as staging:
     if not (app / "Frameworks/librexgpu-xenos-metal.dylib").is_file():
         raise ValueError("Missing Metal driver")
     for binary in [app / name, *app.rglob("*.dylib")]:
-        subprocess.run(["lipo", "-verify_arch", "arm64", binary], check=True)
+        subprocess.run(["lipo", binary, "-verify_arch", "arm64"], check=True)
         if b"LC_CODE_SIGNATURE" in subprocess.check_output(["otool", "-l", binary]):
             subprocess.run(["codesign", "--remove-signature", binary], check=True)
             if b"LC_CODE_SIGNATURE" in subprocess.check_output(["otool", "-l", binary]):
